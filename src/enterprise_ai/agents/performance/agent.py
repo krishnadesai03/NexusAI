@@ -23,7 +23,7 @@ _TOOLS = [
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "sprint_index": {"type": "integer", "description": "Sprint number, 1-13."},
+                    "sprint_index": {"type": "integer", "description": "Sprint number, as listed in the sprint calendar."},
                     "assignee": {"type": "string", "description": "Full display name, e.g. 'Priya Nair'."},
                     "work_type": {"type": "string", "enum": ["Story", "Task", "Bug"]},
                     "status": {"type": "string", "enum": ["To Do", "In Progress", "In Review", "Done"]},
@@ -56,7 +56,7 @@ _TOOLS = [
             "description": "Find sprint retro pages, optionally for a specific sprint. Returns page id + title only — call get_confluence_page_content for the actual text.",
             "parameters": {
                 "type": "object",
-                "properties": {"sprint_index": {"type": "integer", "description": "Sprint number, 1-13."}},
+                "properties": {"sprint_index": {"type": "integer", "description": "Sprint number, as listed in the sprint calendar."}},
                 "additionalProperties": False,
             },
         },
@@ -84,7 +84,7 @@ questions about team delivery — sprint velocity, ticket activity, commit histo
 the provided tools. Do not guess at data you haven't fetched.
 
 The team has 4 people: Priya Nair and Marcus Chen (backend), Jordan Lee (frontend), Sofia Reyes
-(QA). Work is tracked in 13 two-week sprints:
+(QA). Work is tracked in {len(sprint_calendar)} two-week sprints:
 {calendar_lines}
 
 Story points are encoded as a "points-N" label on Jira tickets, not a native field — when a

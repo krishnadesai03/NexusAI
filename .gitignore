@@ -6,6 +6,7 @@ __pycache__/
 .deepeval/
 .env
 scripts/_performance_seed_state.json
+scripts/_performance_seed_state.*.json
 scripts/_bitbucket_clone/
 
 # IDE / OS cruft

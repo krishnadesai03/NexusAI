@@ -21,6 +21,7 @@ import { applyTraceEvent, emptyTrace, type Trace } from "@/lib/trace";
 import type { AgentResultResponse, ChatTurn, ConversationSummary, MeResponse } from "@/lib/types";
 import { AgentReply } from "@/components/AgentReply";
 import { ChatInput } from "@/components/ChatInput";
+import { Icon } from "@/components/Icon";
 import { PendingActionCard } from "@/components/PendingActionCard";
 import { StarterPrompts } from "@/components/StarterPrompts";
 import { TracePanel } from "@/components/TracePanel";
@@ -221,9 +222,18 @@ export default function ChatPage() {
     setError(err instanceof ApiError ? err.message : "Something went wrong reaching the server. Please try again.");
   }
 
+  const activeConversation = conversations.find((conversation) => conversation.id === activeConversationId);
+
   return (
     <div className="chat-page">
       <aside className="conversation-sidebar">
+        <div className="sidebar-brand">
+          <span className="brand-mark" aria-hidden="true">N</span>
+          <div>
+            <h1>Nexus AI</h1>
+            <small>Alderbrook Systems</small>
+          </div>
+        </div>
         <div className="conversation-sidebar-header">
           <span>Conversations</span>
           <button
@@ -231,7 +241,7 @@ export default function ChatPage() {
             disabled={sending || pendingBusy}
             aria-label="New conversation"
           >
-            +
+            <Icon name="plus" />
           </button>
         </div>
         <div className="conversation-list">
@@ -253,24 +263,33 @@ export default function ChatPage() {
                 disabled={sending || pendingBusy}
                 aria-label={`Delete ${conversation.title}`}
               >
-                ×
+                <Icon name="x" />
               </button>
             </div>
           ))}
+        </div>
+        <div className="sidebar-footer">
+          {profile && (
+            <div className="active-profile">
+              <span className={`profile-avatar ${profile.employee_role}`} aria-hidden="true">
+                {initialsOf(profile.display_name)}
+              </span>
+              <div className="active-profile-text">
+                <span className="active-profile-name">{profile.display_name}</span>
+                <span className="active-profile-role">{profile.title ?? profile.employee_role}</span>
+              </div>
+            </div>
+          )}
+          <div className="sidebar-links">
+            <Link className="text-link" href="/outbox">Demo Outbox</Link>
+            <button className="text-button" onClick={handleSwitchProfile}>Switch profile</button>
+          </div>
         </div>
       </aside>
 
       <div className="chat-main">
         <header className="chat-header">
-          <div className="brand"><span className="brand-logo">N</span><h1>Nexus AI</h1></div>
-          <div className="header-center">
-            {profile && (
-              <div className="active-profile">
-                <span className="active-profile-name">{profile.display_name}</span>
-                <span className="active-profile-role">{profile.title ?? profile.employee_role}</span>
-              </div>
-            )}
-          </div>
+          <h2 className="chat-title">{activeConversation?.title ?? "Nexus AI"}</h2>
           <div className="header-right">
             <label className="toggle-label">
               <input type="checkbox" checked={working} onChange={(event) => setWorking(event.target.checked)} />
@@ -284,8 +303,6 @@ export default function ChatPage() {
               />
               Show citations
             </label>
-            <Link className="text-link" href="/outbox">Demo Outbox</Link>
-            <button className="text-button" onClick={handleSwitchProfile}>Switch profile</button>
           </div>
         </header>
 
@@ -297,9 +314,9 @@ export default function ChatPage() {
             {!loading && turns.length === 0 && activeConversationId && !dismissedStarters.has(activeConversationId) && (
               <StarterPrompts onSelect={handleStarterSelect} />
             )}
-            {loading && <p className="empty-state">Loading your conversations...</p>}
+            {loading && <p className="empty-state">Loading conversations</p>}
             {turns.map((turn) => (
-              <div key={turn.id} style={{ display: "contents" }}>
+              <div key={turn.id} className="turn">
                 <div className="user-message"><span className="message-label">You</span>{turn.userMessage}</div>
                 {Object.entries(turn.results).map(([agentName, result]) =>
                   result.requires_confirmation && pending?.turnId === turn.id && pending.agentName === agentName ? (
@@ -317,7 +334,13 @@ export default function ChatPage() {
                 )}
               </div>
             ))}
-            {sending && <div className="typing-indicator">Thinking...</div>}
+            {sending && (
+              <div className="typing-indicator">
+                <span className="agent-avatar" aria-hidden="true">N</span>
+                <span className="status-dot running" aria-hidden="true" />
+                Thinking...
+              </div>
+            )}
             <div ref={scrollRef} />
           </div>
         </div>
@@ -333,6 +356,14 @@ export default function ChatPage() {
       {working && <TracePanel trace={trace} />}
     </div>
   );
+}
+
+function initialsOf(name: string): string {
+  return name
+    .split(" ")
+    .map((part) => part[0])
+    .join("")
+    .slice(0, 2);
 }
 
 function findPendingInTurns(turns: ChatTurn[]): PendingRef | null {

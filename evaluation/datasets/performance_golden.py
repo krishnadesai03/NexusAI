@@ -21,21 +21,21 @@ PERFORMANCE_GOLDEN_CASES: list[dict] = [
     },
     {
         "question": "Did anyone have an unusually quiet sprint, and what happened?",
-        "expected_output": "Marcus Chen had zero tickets in Sprint 6; the sprint 6 retro notes he was on leave for most of the sprint.",
+        "expected_output": "Three people had a sprint with zero tickets, each explained in that sprint's retro: Marcus Chen in Sprint 6 (on leave), Sofia Reyes in Sprint 10 (out for most of the sprint), and Jordan Lee in Sprint 18 (on vacation).",
         "expected_citation_substring": None,
         "note": "The dataset's deliberately-injected anomaly case (learnings.md #4) — tests whether the agent checks Confluence retro pages, not just raw ticket counts.",
     },
     {
         "question": "How many bugs did Sofia Reyes fix across all sprints?",
-        "expected_output": "Sofia Reyes fixed 15 bugs (she has 16 total Bug tickets, but one — KAN-111 — is still In Progress, not Done).",
+        "expected_output": "Sofia Reyes fixed 28 bugs (she has 30 Bug tickets in total, but two are not Done: KAN-111 is In Progress and KAN-197 is To Do).",
         "expected_citation_substring": None,
         "note": "Regression: the 'fixed' (completed) vs. 'assigned' semantic-nuance bug (learnings.md #4).",
     },
     {
         "question": "How many commits mention billing?",
-        "expected_output": "25 commits mention billing.",
+        "expected_output": "48 commits mention billing.",
         "expected_citation_substring": None,
-        "note": "Regression: the miscounting bug (learnings.md #4) — the agent once correctly fetched all 25 matching commits but stated 29 in prose.",
+        "note": "Regression: the miscounting bug (learnings.md #4) — the agent once correctly fetched all 25 matching commits (before sprints 14-23 were added) but stated 29 in prose.",
     },
     {
         "question": "How many story points has Sofia Reyes completed across all sprints?",

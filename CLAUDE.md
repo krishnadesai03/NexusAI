@@ -153,9 +153,11 @@ Performance Agent's scope instead (see below), not this one's.
 
 **Performance Agent (Component 4, implemented)** — `agents/performance/agent.py`. Answers
 questions about team delivery (sprint velocity, ticket activity, commit history) against a real
-Jira/Confluence/Bitbucket sandbox seeded with synthetic data (4 fictional employees, 6 months,
-13 two-week sprints). Architecturally different from Knowledge Agent's single-shot
-retrieve-then-generate: this agent runs a genuine multi-turn **tool-calling loop**, since
+Jira/Confluence/Bitbucket sandbox seeded with synthetic data (4 fictional employees, 23 two-week
+sprints from 2026-02-05 to 2026-12-23; 197 Jira tickets, 186 commits, and one Confluence retro
+page per finished sprint). Sprints 14-23 come from `scripts/seed_performance_extension.py`,
+pushed by `scripts/push_performance_fixtures_extension.py` (dry run unless `--push`).
+Architecturally different from Knowledge Agent's single-shot retrieve-then-generate: this agent runs a genuine multi-turn **tool-calling loop**, since
 performance questions are often exploratory (e.g. "compare velocity across the team" needs
 several lookups, not one). This required a second method on `LLMClient` alongside
 `get_structured_output` — `get_tool_response(messages, tools) -> ToolResponse`, using OpenAI's
@@ -256,7 +258,7 @@ persona discovery/session creation (`/demo/personas`,
 and the session-owned `/outbox` UI. Demo tokens are stored only as SHA-256 hashes server-side;
 session expiry slides for 24 hours, while conversations inactive for 24 hours are omitted.
 Versioned schema/RLS migrations live under `supabase/migrations/`; clients cannot write
-server-managed state directly. The full offline suite has 117 tests.
+server-managed state directly. The full offline suite has 123 tests.
 
 The streaming `/chat` response is powered by a live trace mechanism threaded through the whole
 orchestrator: `Agent.handle()` carries an optional third `on_event: OnEvent | None` callback
@@ -302,7 +304,7 @@ Real agentic tracing (`ToolCorrectnessMetric`/`TaskCompletionMetric`, which need
 other explicitly-scoped future work.
 
 **Current implementation status:** Components 0/0.5/1/3/4/5/6/7/8/9/10/11/12/13 and the v0.4.0
-public role-based demo workflow are implemented. The offline suite has 117 passing tests, and the
+public role-based demo workflow are implemented. The offline suite has 123 passing tests, and the
 Next.js frontend passes lint, TypeScript checking, and a production build.
 Persistent memory is locally live-verified; the automated safe stage/cancel smoke test still needs
 to be run against the deployed URL after this release. Component 11 is live-verified. Component 12

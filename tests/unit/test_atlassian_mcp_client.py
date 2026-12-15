@@ -46,3 +46,31 @@ async def test_call_accepts_v2_structured_content() -> None:
     client = AtlassianMCPSession(session, "cloud-1", SimpleNamespace())
 
     assert await client.call("searchJiraIssuesUsingJql", {}) == {"issues": []}
+
+
+class FakeMCPSession:
+    def __init__(self, data):
+        self.data = data
+        self.calls = []
+
+    async def call(self, tool_name, arguments):
+        self.calls.append((tool_name, arguments))
+        return self.data
+
+
+async def test_confluence_search_reads_v2_and_legacy_result_shapes() -> None:
+    from enterprise_ai.integrations.atlassian.mcp_client import ConfluenceMCPClient
+
+    session = FakeMCPSession(
+        {
+            "results": [
+                {"id": "1", "title": "Sprint 1 Retro (2026-02-05 to 2026-02-18)"},
+                {"content": {"id": "10"}, "title": "Sprint 10 Retro (2026-06-11 to 2026-06-24)"},
+            ]
+        }
+    )
+    client = ConfluenceMCPClient(session)
+
+    assert await client.search_pages(sprint_index=1) == [{"id": "1", "title": "Sprint 1 Retro (2026-02-05 to 2026-02-18)"}]
+    assert [p["id"] for p in await client.search_pages()] == ["1", "10"]
+    assert session.calls[0][1]["limit"] == 50

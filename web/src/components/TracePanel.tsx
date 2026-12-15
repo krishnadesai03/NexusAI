@@ -5,7 +5,7 @@ export function TracePanel({ trace }: { trace: Trace }) {
 
   return (
     <aside className="trace-panel">
-      <div className="trace-title">Orchestration Trace</div>
+      <div className="trace-title">Orchestration trace</div>
 
       {!hasStarted && <p className="trace-empty">Send a message to see how the agents coordinate.</p>}
 
@@ -27,7 +27,7 @@ export function TracePanel({ trace }: { trace: Trace }) {
           {trace.finished && !trace.error && (
             <>
               <div className="trace-connector" />
-              <TraceNode label="Final Answer" status="done" />
+              <TraceNode label="Final answer" status="done" />
             </>
           )}
         </div>
@@ -70,8 +70,8 @@ function TraceNode({
   return (
     <div className={`trace-node ${status} ${compact ? "compact" : ""}`}>
       <span className="trace-node-label">
+        <span className={`status-dot ${status}`} aria-hidden="true" />
         {label}
-        {status === "running" && <span className="trace-node-spinner" aria-hidden="true" />}
       </span>
       {sublabel && <span className="trace-node-sublabel">{sublabel}</span>}
     </div>

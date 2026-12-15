@@ -60,6 +60,7 @@ async def main() -> None:
     questions = [
         "How many tickets did Priya Nair complete in sprint 1?",
         "Did anyone have an unusually quiet sprint, and if so what happened?",
+        "What did the Sprint 18 retro say, and how many tickets did the team complete that sprint?",
     ]
 
     try:
