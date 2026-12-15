@@ -9,6 +9,8 @@ import httpx2
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 
+from enterprise_ai.integrations.atlassian.confluence_client import filter_retro_pages, retro_search_cql
+
 # Current Atlassian Rovo MCP endpoint. The personal token must be created for the
 # "Atlassian MCP V2" app with the least-privilege agent-interface scopes documented in
 # .env.example.
@@ -179,12 +181,16 @@ class ConfluenceMCPClient:
         self._space_key = space_key
 
     async def search_pages(self, *, sprint_index: int | None = None) -> list[dict]:
-        cql = f'space="{self._space_key}" and type="page"'
-        if sprint_index is not None:
-            cql += f' and title~"Sprint {sprint_index} Retro"'
-
-        data = await self._session.call("searchConfluence", {"cql": cql})
-        return [{"id": r["content"]["id"], "title": r["title"]} for r in data.get("results", [])]
+        data = await self._session.call(
+            "searchConfluence", {"cql": retro_search_cql(self._space_key, sprint_index), "limit": 50}
+        )
+        # The v2 endpoint returns "id" at the top level (confirmed live); older responses nested
+        # it under "content". Accept both.
+        pages = [
+            {"id": r["id"] if "id" in r else r["content"]["id"], "title": r["title"]}
+            for r in data.get("results", [])
+        ]
+        return filter_retro_pages(pages, sprint_index)
 
     async def get_page_content(self, page_id: str) -> str:
         # detail="full" is required to get the actual body — the default "summary" detail

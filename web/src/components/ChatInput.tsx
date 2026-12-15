@@ -32,7 +32,7 @@ export function ChatInput({
       <div className="chat-input-row">
         <input
           ref={inputRef}
-          placeholder={disabled ? "Resolve the pending action above first..." : "Type a message..."}
+          placeholder={disabled ? "Confirm, edit or cancel the draft above first" : "Ask a question"}
           value={value}
           onChange={(e) => onValueChange(e.target.value)}
           disabled={disabled}

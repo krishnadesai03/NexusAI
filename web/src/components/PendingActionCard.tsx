@@ -27,14 +27,14 @@ export function PendingActionCard({
 
   return (
     <div className="pending-card">
-      <span className="message-label">AI Assistant — awaiting your confirmation</span>
-      {content}
+      <span className="message-label">Draft awaiting your confirmation</span>
+      <div className="draft-body">{content}</div>
 
       {editing ? (
         <div className="revise-row">
           <input
             autoFocus
-            placeholder="Describe your change..."
+            placeholder="Describe your change"
             value={editText}
             onChange={(e) => setEditText(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && submitRevision()}

@@ -2,18 +2,21 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Icon } from "@/components/Icon";
 import { ApiError, listDemoPersonas, selectDemoPersona } from "@/lib/api";
 import type { DemoPersona } from "@/lib/types";
 
-const PERSONA_DETAILS: Record<string, { initials: string; label: string; access: string[] }> = {
+const PERSONA_DETAILS: Record<string, { initials: string; label: string; staffNo: string; access: string[] }> = {
   employee: {
     initials: "SR",
     label: "Employee view",
+    staffNo: "0004",
     access: ["Company and Engineering knowledge", "Engineering performance data", "Safe employee directory and own profile"],
   },
   executive: {
     initials: "MD",
     label: "Executive view",
+    staffNo: "0046",
     access: ["Company-wide and executive knowledge", "Full Engineering performance data", "Full read-only business database"],
   },
 };
@@ -64,24 +67,27 @@ export default function LandingPage() {
   return (
     <main className="landing-page">
       <nav className="landing-nav" aria-label="Company">
-        <div className="landing-brand-mark">A</div>
+        <span className="brand-mark" aria-hidden="true">A</span>
         <span>Alderbrook Systems</span>
-        <span className="demo-pill">Interactive demo</span>
+        <span className="landing-nav-note">Nexus AI · interactive demo</span>
       </nav>
       <section className="landing-hero">
         <div className="landing-copy">
-          <p className="eyebrow">Meet Nexus AI</p>
-          <h1>One assistant.<br />The right access for every role.</h1>
-          <p className="landing-intro">Explore a role-aware enterprise assistant that answers questions, analyzes internal data, remembers your conversation, and safely simulates workplace actions.</p>
+          <p className="landing-kicker">Nexus AI, the Alderbrook assistant</p>
+          <h1>One assistant. What it shows depends on who’s asking.</h1>
+          <p className="landing-intro">
+            Nexus AI answers from company policies, Jira and Bitbucket activity, and the company database, and drafts
+            Slack messages and emails for you to approve. Pick a staff badge to see it from that person’s desk.
+          </p>
           <div className="safety-note">
-            <span aria-hidden="true">✓</span>
+            <Icon name="shield-check" size={18} />
             <p><strong>Safe by design.</strong> Demo messages never reach real Slack or email accounts, and inactive data expires after 24 hours.</p>
           </div>
         </div>
         <div className="persona-section">
           <div className="persona-heading">
-            <p className="eyebrow">Choose your perspective</p>
-            <h2>Who would you like to explore as?</h2>
+            <h2>Choose a badge</h2>
+            <p>Each profile has its own access and its own conversation history.</p>
           </div>
           {error && <div className="landing-error" role="alert">{error}</div>}
           <div className="persona-grid">
@@ -89,29 +95,46 @@ export default function LandingPage() {
               const details = PERSONA_DETAILS[persona.role] ?? {
                 initials: persona.display_name.split(" ").map((part) => part[0]).join("").slice(0, 2),
                 label: `${persona.role} view`,
+                staffNo: "",
                 access: [],
               };
               const isSelected = selected === persona.slug;
               return (
-                <article className={`persona-card persona-${persona.role}`} key={persona.slug}>
-                  <div className="persona-card-top">
-                    <div className="persona-avatar" aria-hidden="true">{details.initials}</div>
-                    <span className="role-pill">{details.label}</span>
+                <article className={`badge persona-${persona.role}`} key={persona.slug}>
+                  <div className="badge-band">
+                    <span>Alderbrook Systems</span>
+                    <span className="badge-kind">{details.label}</span>
                   </div>
-                  <h3>{persona.display_name}</h3>
-                  <p className="persona-title">{persona.title}</p>
-                  <p className="persona-department">{persona.department}</p>
-                  <ul className="persona-access">{details.access.map((item) => <li key={item}>{item}</li>)}</ul>
-                  <button className="persona-button" onClick={() => void continueAs(persona)} disabled={selected !== null}>
-                    {isSelected ? "Opening workspace…" : `Continue as ${persona.display_name.split(" ")[0]}`}
-                    {!isSelected && <span aria-hidden="true">→</span>}
-                  </button>
+                  <div className="badge-body">
+                    <div className="badge-photo" aria-hidden="true">{details.initials}</div>
+                    <h3>{persona.display_name}</h3>
+                    <p className="persona-title">{persona.title}</p>
+                    <p className="badge-meta">
+                      {details.staffNo && `No. ${details.staffNo} · `}
+                      {persona.department}
+                    </p>
+                    <ul className="persona-access">
+                      {details.access.map((item) => (
+                        <li key={item}>
+                          <Icon name="check" />
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+                    <button className="persona-button" onClick={() => void continueAs(persona)} disabled={selected !== null}>
+                      {isSelected ? "Opening workspace…" : `Continue as ${persona.display_name.split(" ")[0]}`}
+                      {!isSelected && <Icon name="arrow-right" />}
+                    </button>
+                  </div>
                 </article>
               );
             })}
           </div>
         </div>
       </section>
+      <footer className="landing-footer">
+        Alderbrook Systems is a fictional company. All people and data in this demo are synthetic.
+      </footer>
     </main>
   );
 }

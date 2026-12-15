@@ -13,7 +13,7 @@ class BitbucketClient:
     which needs BITBUCKET_USERNAME instead (see learnings.md #4's git-push finding).
 
     Bitbucket's commits endpoint has no reliable author/date query-param filtering, so this
-    fetches the full commit list (106 commits — small enough to be cheap) and filters in
+    fetches the full commit list (186 commits — small enough to be cheap) and filters in
     Python rather than risk an unverified server-side filter syntax."""
 
     def __init__(
